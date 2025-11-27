@@ -10,6 +10,7 @@ import h05.equipment.Battery;
 import h05.equipment.Camera;
 import h05.equipment.Equipment;
 import h05.equipment.Tool;
+import h05.equipment.UsableEquipment;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.tudalgo.algoutils.student.annotation.DoNotTouch;
@@ -114,19 +115,41 @@ public class MineBot extends Robot implements Miner {
     @StudentImplementationRequired("H5.4.2")
     @Override
     public @NotNull Point[] getVision(int x, int y) {
-        return org.tudalgo.algoutils.student.Student.crash(); // TODO: H5.4.2 - remove if implemented
+        int range = camera.getVisibilityRange();
+        java.util.List<Point> points = new java.util.ArrayList<>();
+        for (int dx = -range; dx <= range; dx++) {
+            for (int dy = -range; dy <= range; dy++) {
+                int px = x + dx;
+                int py = y + dy;
+                if (px >= 0 && px < h05.base.game.GameConstants.WORLD_WIDTH
+                    && py >= 0 && py < h05.base.game.GameConstants.WORLD_HEIGHT) {
+                    points.add(new Point(px, py));
+                }
+            }
+        }
+        return points.toArray(new Point[0]);
     }
 
     @StudentImplementationRequired("H5.4.2")
     @Override
     public void updateVision(int oldX, int oldY, int newX, int newY) {
-        org.tudalgo.algoutils.student.Student.crash(); // TODO: H5.4.2 - remove if implemented
+        for (Point p : getVision(oldX, oldY)) {
+            settings.placeFog(p.x, p.y);
+        }
+        for (Point p : getVision(newX, newY)) {
+            settings.removeFog(p.x, p.y);
+        }
     }
 
     @StudentImplementationRequired("H5.4.3")
     @Override
     public void move() {
-        org.tudalgo.algoutils.student.Student.crash(); // TODO: H5.4.3 - remove if implemented
+        if (battery.getCondition() == h05.equipment.EquipmentCondition.BROKEN) return;
+        int oldX = getX(), oldY = getY();
+        super.move();
+        int newX = getX(), newY = getY();
+        updateVision(oldX, oldY, newX, newY);
+        battery.reduceDurability(getNumberOfEquipments());
     }
 
     @DoNotTouch
@@ -152,7 +175,30 @@ public class MineBot extends Robot implements Miner {
     @StudentImplementationRequired("H5.4.4")
     @Override
     public void use(int index) {
-        org.tudalgo.algoutils.student.Student.crash(); // TODO: H5.4.4 - remove if implemented
+        // Find nth UsableEquipment
+        int count = 0;
+        Equipment target = null;
+        for (Equipment eq : equipments) {
+            if (eq != null && eq.isUsable()) {
+                if (count == index) {
+                    target = eq;
+                    break;
+                }
+                count++;
+            }
+        }
+        if (target == null) return;
+
+        UsableEquipment usable = settings.toUsableEquipment(target);
+        if (usable == null) return;
+
+        // Special case for TelephotoLens
+        if (target.getName().equals("TelephotoLens")) {
+            updateVision(getX(), getY(), getX(), getY());
+        }
+
+        usable.use(this);
+        settings.update();
     }
 
     @DoNotTouch
@@ -229,7 +275,37 @@ public class MineBot extends Robot implements Miner {
     @StudentImplementationRequired("H5.4.1")
     @Override
     public void mine() {
-        org.tudalgo.algoutils.student.Student.crash(); // TODO: H5.4.1 - remove if implemented
+        // Get position in front based on direction
+        int targetX = getX(), targetY = getY();
+        Direction dir = getDirection();
+        if (dir == Direction.UP) targetY++;
+        else if (dir == Direction.DOWN) targetY--;
+        else if (dir == Direction.RIGHT) targetX++;
+        else if (dir == Direction.LEFT) targetX--;
+
+        // Check bounds
+        if (targetX < 0 || targetX >= h05.base.game.GameConstants.WORLD_WIDTH ||
+            targetY < 0 || targetY >= h05.base.game.GameConstants.WORLD_HEIGHT) return;
+
+        // Check wall blocking
+        fopbot.Wall wall = null;
+        if (dir == Direction.UP) wall = settings.getWallAt(getX(), getY(), true);
+        else if (dir == Direction.RIGHT) wall = settings.getWallAt(getX(), getY(), false);
+        else if (dir == Direction.DOWN) wall = settings.getWallAt(getX(), getY() - 1, true);
+        else if (dir == Direction.LEFT) wall = settings.getWallAt(getX() - 1, getY(), false);
+        if (wall != null) return;
+
+        // Get loot
+        h05.mineable.Mineable loot = settings.getLootAt(targetX, targetY);
+        if (loot == null) return;
+
+        // Mine it
+        boolean completed = loot.onMined(tool);
+        if (completed) {
+            if (!inventory.add(loot)) {
+                throw new RuntimeException("Inventory full");
+            }
+        }
     }
 
     @DoNotTouch

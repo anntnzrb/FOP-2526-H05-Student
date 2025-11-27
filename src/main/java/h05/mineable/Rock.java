@@ -12,6 +12,8 @@ import org.tudalgo.algoutils.student.annotation.StudentImplementationRequired;
  */
 public class Rock implements Mineable {
 
+    private double durability = 100;
+
     /**
      * Constructs a new {@link Rock} instance.
      */
@@ -21,36 +23,53 @@ public class Rock implements Mineable {
     @StudentImplementationRequired("H5.3")
     @Override
     public @NotNull String getName() {
-        return org.tudalgo.algoutils.student.Student.crash(); // TODO: H5.3 - remove if implemented
+        return "Rock";
     }
 
     @StudentImplementationRequired("H5.3")
     @Override
     public @NotNull MiningProgress getProgress() {
-        return org.tudalgo.algoutils.student.Student.crash(); // TODO: H5.3 - remove if implemented
+        if (durability == 100) {
+            return MiningProgress.UNSTARTED;
+        } else if (durability > 0) {
+            return MiningProgress.IN_PROGRESS;
+        } else {
+            return MiningProgress.COMPLETED;
+        }
     }
 
     @StudentImplementationRequired("H5.3")
     @Override
     public boolean onMined(@Nullable Tool tool) {
-        return org.tudalgo.algoutils.student.Student.crash(); // TODO: H5.3 - remove if implemented
+        double reduction;
+        if (tool == null) {
+            reduction = 5;
+        } else if (tool.getName().equals("Axe")) {
+            reduction = 1.5 * tool.getMiningPower();
+        } else if (tool.getName().equals("Pickaxe")) {
+            reduction = 2 * tool.getMiningPower();
+        } else {
+            reduction = 0;
+        }
+        reduceDurability(reduction);
+        return getDurability() == 0;
     }
 
     @StudentImplementationRequired("H5.1")
     @Override
     public double getDurability() {
-        return org.tudalgo.algoutils.student.Student.crash(); // TODO: H5.1 - remove if implemented
+        return durability;
     }
 
     @StudentImplementationRequired("H5.1")
     @Override
     public void setDurability(double durability) {
-        org.tudalgo.algoutils.student.Student.crash(); // TODO: H5.1 - remove if implemented
+        this.durability = Math.max(0, Math.min(100, durability));
     }
 
     @StudentImplementationRequired("H5.1")
     @Override
     public void reduceDurability(double amount) {
-        org.tudalgo.algoutils.student.Student.crash(); // TODO: H5.1 - remove if implemented
+        setDurability(getDurability() - amount);
     }
 }

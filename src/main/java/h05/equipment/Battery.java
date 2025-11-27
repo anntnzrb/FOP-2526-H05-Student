@@ -10,6 +10,8 @@ import org.tudalgo.algoutils.student.annotation.StudentImplementationRequired;
  */
 public class Battery implements Equipment {
 
+    private double durability = 100;
+
     /**
      * Constructs a new {@link Battery} instance.
      */
@@ -23,19 +25,25 @@ public class Battery implements Equipment {
      */
     @StudentImplementationRequired("H5.2.2")
     public void increaseDurability(double value) {
-        org.tudalgo.algoutils.student.Student.crash(); // TODO: H5.2.2 - remove if implemented
+        if (getCondition() != EquipmentCondition.BROKEN) {
+            setDurability(getDurability() + value);
+        }
     }
 
     @StudentImplementationRequired("H5.2")
     @Override
     public @NotNull String getName() {
-        return org.tudalgo.algoutils.student.Student.crash(); // TODO: H5.2 - remove if implemented
+        return "Battery";
     }
 
     @StudentImplementationRequired("H5.2.1")
     @Override
     public @NotNull EquipmentCondition getCondition() {
-        return org.tudalgo.algoutils.student.Student.crash(); // TODO: H5.2.1 - remove if implemented;
+        double d = getDurability();
+        if (d >= 81) return EquipmentCondition.NEW;
+        if (d >= 41) return EquipmentCondition.USED;
+        if (d >= 1) return EquipmentCondition.DAMAGED;
+        return EquipmentCondition.BROKEN;
     }
 
     @Override
@@ -51,18 +59,18 @@ public class Battery implements Equipment {
     @StudentImplementationRequired("H5.1")
     @Override
     public double getDurability() {
-        return org.tudalgo.algoutils.student.Student.crash(); // TODO: H5.1 - remove if implemented
+        return durability;
     }
 
     @StudentImplementationRequired("H5.1")
     @Override
     public void setDurability(double durability) {
-        org.tudalgo.algoutils.student.Student.crash(); // TODO: H5.1 - remove if implemented
+        this.durability = Math.max(0, Math.min(100, durability));
     }
 
     @StudentImplementationRequired("H5.1")
     @Override
     public void reduceDurability(double amount) {
-        org.tudalgo.algoutils.student.Student.crash(); // TODO: H5.1 - remove if implemented
+        setDurability(getDurability() - amount);
     }
 }

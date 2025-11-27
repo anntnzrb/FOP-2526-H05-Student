@@ -20,6 +20,8 @@ public class Camera implements Equipment {
     @DoNotTouch
     private int visibilityRange;
 
+    private double durability = 100;
+
     /**
      * Constructs a new {@link Camera} instance with the specified visibility range.
      *
@@ -45,7 +47,14 @@ public class Camera implements Equipment {
      */
     @StudentImplementationRequired("H5.2.2")
     public int getVisibilityRange() {
-        return org.tudalgo.algoutils.student.Student.crash(); // TODO: H5.2.2 - remove if implemented
+        EquipmentCondition condition = getCondition();
+        if (condition == EquipmentCondition.BROKEN) {
+            return 0;
+        }
+        if (condition == EquipmentCondition.DAMAGED) {
+            return visibilityRange / 2;
+        }
+        return visibilityRange;
     }
 
     /**
@@ -57,19 +66,23 @@ public class Camera implements Equipment {
      */
     @StudentImplementationRequired("H5.2.2")
     public void setVisibilityRange(int visibilityRange) {
-        org.tudalgo.algoutils.student.Student.crash(); // TODO: H5.2.2 - remove if implemented
+        this.visibilityRange = Math.max(1, visibilityRange);
     }
 
     @Override
     @StudentImplementationRequired("H5.2")
     public @NotNull String getName() {
-        return org.tudalgo.algoutils.student.Student.crash(); // TODO: H5.2 - remove if implemented
+        return "Camera";
     }
 
     @StudentImplementationRequired("H5.2.1")
     @Override
     public @NotNull EquipmentCondition getCondition() {
-        return org.tudalgo.algoutils.student.Student.crash(); // TODO: H5.2.1 - remove if implemented;
+        double d = getDurability();
+        if (d >= 81) return EquipmentCondition.NEW;
+        if (d >= 41) return EquipmentCondition.USED;
+        if (d >= 1) return EquipmentCondition.DAMAGED;
+        return EquipmentCondition.BROKEN;
     }
 
     @Override
@@ -87,18 +100,18 @@ public class Camera implements Equipment {
     @Override
     @StudentImplementationRequired("H5.1")
     public double getDurability() {
-        return org.tudalgo.algoutils.student.Student.crash(); // TODO: H5.1 - remove if implemented
+        return durability;
     }
 
     @Override
     @StudentImplementationRequired("H5.1")
     public void setDurability(double durability) {
-        org.tudalgo.algoutils.student.Student.crash(); // TODO: H5.1 - remove if implemented
+        this.durability = Math.max(0, Math.min(100, durability));
     }
 
     @Override
     @StudentImplementationRequired("H5.1")
     public void reduceDurability(double amount) {
-        org.tudalgo.algoutils.student.Student.crash(); // TODO: H5.1 - remove if implemented
+        setDurability(getDurability() - amount);
     }
 }

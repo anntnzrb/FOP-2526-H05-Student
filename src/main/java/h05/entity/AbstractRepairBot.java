@@ -63,13 +63,43 @@ public abstract class AbstractRepairBot extends Robot implements Repairer {
     @StudentImplementationRequired("H5.5")
     @Override
     public @Nullable Point scan() {
-        return org.tudalgo.algoutils.student.Student.crash(); // TODO: H5.5 - remove if implemented
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dy = -radius; dy <= radius; dy++) {
+                int x = getX() + dx, y = getY() + dy;
+                if (x >= 0 && x < h05.base.game.GameConstants.WORLD_WIDTH &&
+                    y >= 0 && y < h05.base.game.GameConstants.WORLD_HEIGHT) {
+                    h05.entity.Miner miner = settings.getMinerAt(x, y);
+                    if (miner != null) {
+                        return new Point(x, y);
+                    }
+                }
+            }
+        }
+        return null;
     }
 
     @StudentImplementationRequired("H5.5")
     @Override
     public void repair(@NotNull Point point) {
-        org.tudalgo.algoutils.student.Student.crash(); // TODO: H5.5 - remove if implemented
+        move(point);
+        h05.entity.Miner miner = settings.getMinerAt(point.x, point.y);
+        if (miner == null) return;
+
+        // Replace broken battery/camera
+        if (miner.getBattery().getCondition() == h05.equipment.EquipmentCondition.BROKEN) {
+            miner.equip(new h05.equipment.Battery());
+        }
+        if (miner.getCamera().getCondition() == h05.equipment.EquipmentCondition.BROKEN) {
+            miner.equip(new h05.equipment.Camera());
+        }
+
+        // Remove other broken equipment
+        h05.equipment.Equipment[] eqs = miner.getEquipments();
+        for (int i = eqs.length - 1; i >= 2; i--) {
+            if (eqs[i] != null && eqs[i].getCondition() == h05.equipment.EquipmentCondition.BROKEN) {
+                miner.unequip(i - 2);
+            }
+        }
     }
 
     /**
