@@ -63,43 +63,32 @@ public abstract class AbstractRepairBot extends Robot implements Repairer {
     @StudentImplementationRequired("H5.5")
     @Override
     public @Nullable Point scan() {
-        for (int dx = -radius; dx <= radius; dx++) {
-            for (int dy = -radius; dy <= radius; dy++) {
-                int x = getX() + dx, y = getY() + dy;
-                if (x >= 0 && x < h05.base.game.GameConstants.WORLD_WIDTH &&
-                    y >= 0 && y < h05.base.game.GameConstants.WORLD_HEIGHT) {
-                    h05.entity.Miner miner = settings.getMinerAt(x, y);
-                    if (miner != null) {
-                        return new Point(x, y);
-                    }
-                }
-            }
-        }
-        return null;
+        return java.util.stream.IntStream.rangeClosed(-radius, radius).boxed()
+            .flatMap(dx -> java.util.stream.IntStream.rangeClosed(-radius, radius)
+                .filter(dy -> getX() + dx >= 0 && getX() + dx < h05.base.game.GameConstants.WORLD_WIDTH
+                    && getY() + dy >= 0 && getY() + dy < h05.base.game.GameConstants.WORLD_HEIGHT)
+                .mapToObj(dy -> new Point(getX() + dx, getY() + dy)))
+            .filter(p -> settings.getMinerAt(p.x, p.y) != null)
+            .findFirst().orElse(null);
     }
 
     @StudentImplementationRequired("H5.5")
     @Override
     public void repair(@NotNull Point point) {
         move(point);
-        h05.entity.Miner miner = settings.getMinerAt(point.x, point.y);
-        if (miner == null) return;
-
-        // Replace broken battery/camera
-        if (miner.getBattery().getCondition() == h05.equipment.EquipmentCondition.BROKEN) {
-            miner.equip(new h05.equipment.Battery());
-        }
-        if (miner.getCamera().getCondition() == h05.equipment.EquipmentCondition.BROKEN) {
-            miner.equip(new h05.equipment.Camera());
-        }
-
-        // Remove other broken equipment
-        h05.equipment.Equipment[] eqs = miner.getEquipments();
-        for (int i = eqs.length - 1; i >= 2; i--) {
-            if (eqs[i] != null && eqs[i].getCondition() == h05.equipment.EquipmentCondition.BROKEN) {
-                miner.unequip(i - 2);
-            }
-        }
+        java.util.Optional.ofNullable(settings.getMinerAt(point.x, point.y))
+            .ifPresent(miner -> {
+                if (miner.getBattery().getCondition() == h05.equipment.EquipmentCondition.BROKEN) {
+                    miner.equip(new h05.equipment.Battery());
+                }
+                if (miner.getCamera().getCondition() == h05.equipment.EquipmentCondition.BROKEN) {
+                    miner.equip(new h05.equipment.Camera());
+                }
+                h05.equipment.Equipment[] eqs = miner.getEquipments();
+                java.util.stream.IntStream.iterate(eqs.length - 1, i -> i >= 2, i -> i - 1)
+                    .filter(i -> eqs[i] != null && eqs[i].getCondition() == h05.equipment.EquipmentCondition.BROKEN)
+                    .forEach(i -> miner.unequip(i - 2));
+            });
     }
 
     /**

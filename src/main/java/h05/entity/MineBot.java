@@ -116,18 +116,12 @@ public class MineBot extends Robot implements Miner {
     @Override
     public @NotNull Point[] getVision(int x, int y) {
         int range = camera.getVisibilityRange();
-        java.util.List<Point> points = new java.util.ArrayList<>();
-        for (int dx = -range; dx <= range; dx++) {
-            for (int dy = -range; dy <= range; dy++) {
-                int px = x + dx;
-                int py = y + dy;
-                if (px >= 0 && px < h05.base.game.GameConstants.WORLD_WIDTH
-                    && py >= 0 && py < h05.base.game.GameConstants.WORLD_HEIGHT) {
-                    points.add(new Point(px, py));
-                }
-            }
-        }
-        return points.toArray(new Point[0]);
+        return java.util.stream.IntStream.rangeClosed(-range, range).boxed()
+            .flatMap(dx -> java.util.stream.IntStream.rangeClosed(-range, range)
+                .filter(dy -> x + dx >= 0 && x + dx < h05.base.game.GameConstants.WORLD_WIDTH
+                    && y + dy >= 0 && y + dy < h05.base.game.GameConstants.WORLD_HEIGHT)
+                .mapToObj(dy -> new Point(x + dx, y + dy)))
+            .toArray(Point[]::new);
     }
 
     @StudentImplementationRequired("H5.4.2")
@@ -175,30 +169,19 @@ public class MineBot extends Robot implements Miner {
     @StudentImplementationRequired("H5.4.4")
     @Override
     public void use(int index) {
-        // Find nth UsableEquipment
-        int count = 0;
-        Equipment target = null;
-        for (Equipment eq : equipments) {
-            if (eq != null && eq.isUsable()) {
-                if (count == index) {
-                    target = eq;
-                    break;
-                }
-                count++;
-            }
-        }
-        if (target == null) return;
-
-        UsableEquipment usable = settings.toUsableEquipment(target);
-        if (usable == null) return;
-
-        // Special case for TelephotoLens
-        if (target.getName().equals("TelephotoLens")) {
-            updateVision(getX(), getY(), getX(), getY());
-        }
-
-        usable.use(this);
-        settings.update();
+        java.util.Arrays.stream(equipments)
+            .filter(eq -> eq != null && eq.isUsable())
+            .skip(index)
+            .findFirst()
+            .flatMap(target -> java.util.Optional.ofNullable(settings.toUsableEquipment(target))
+                .map(usable -> {
+                    if (target.getName().equals("TelephotoLens")) {
+                        updateVision(getX(), getY(), getX(), getY());
+                    }
+                    usable.use(this);
+                    settings.update();
+                    return usable;
+                }));
     }
 
     @DoNotTouch
