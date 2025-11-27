@@ -13,69 +13,67 @@ import org.tudalgo.algoutils.student.annotation.StudentImplementationRequired;
  */
 public class WallBreaker implements UsableEquipment {
 
-    private double durability = 100;
+  private double durability = 100;
 
-    /**
-     * Constructs a new {@link WallBreaker} instance.
-     */
-    public WallBreaker() {
+  /** Constructs a new {@link WallBreaker} instance. */
+  public WallBreaker() {}
+
+  @StudentImplementationRequired("H5.2.5")
+  @Override
+  public void use(@NotNull Miner miner) {
+    if (getCondition() == EquipmentCondition.BROKEN) {
+      return;
     }
 
-    @StudentImplementationRequired("H5.2.5")
-    @Override
-    public void use(@NotNull Miner miner) {
-        if (getCondition() == EquipmentCondition.BROKEN) {
-            return;
-        }
+    int x = miner.getX();
+    int y = miner.getY();
+    Direction direction = miner.getDirection();
 
-        int x = miner.getX();
-        int y = miner.getY();
-        Direction direction = miner.getDirection();
-
-        Wall wall = switch (direction) {
-            case UP -> miner.getGameSettings().getWallAt(x, y, true);
-            case RIGHT -> miner.getGameSettings().getWallAt(x, y, false);
-            case DOWN -> miner.getGameSettings().getWallAt(x, y - 1, true);
-            case LEFT -> miner.getGameSettings().getWallAt(x - 1, y, false);
+    Wall wall =
+        switch (direction) {
+          case UP -> miner.getGameSettings().getWallAt(x, y, true);
+          case RIGHT -> miner.getGameSettings().getWallAt(x, y, false);
+          case DOWN -> miner.getGameSettings().getWallAt(x, y - 1, true);
+          case LEFT -> miner.getGameSettings().getWallAt(x - 1, y, false);
         };
 
-        if (wall != null) {
-            miner.getGameSettings().removeEntity(wall);
-            reduceDurability(10);
-        }
+    if (wall != null) {
+      miner.getGameSettings().removeEntity(wall);
+      reduceDurability(10);
     }
+  }
 
-    @StudentImplementationRequired("H5.2")
-    @Override
-    public @NotNull String getName() {
-        return "WallBreaker";
-    }
+  @StudentImplementationRequired("H5.2")
+  @Override
+  public @NotNull String getName() {
+    return "WallBreaker";
+  }
 
-    @StudentImplementationRequired("H5.2.1")
-    @Override
-    public @NotNull EquipmentCondition getCondition() {
-        double d = getDurability();
-        if (d >= 81) return EquipmentCondition.NEW;
-        if (d >= 41) return EquipmentCondition.USED;
-        if (d >= 1) return EquipmentCondition.DAMAGED;
-        return EquipmentCondition.BROKEN;
-    }
+  @StudentImplementationRequired("H5.2.1")
+  @Override
+  public @NotNull EquipmentCondition getCondition() {
+    double d = getDurability();
+    if (d >= 81) return EquipmentCondition.NEW;
+    if (d >= 41) return EquipmentCondition.USED;
+    if (d >= 1) return EquipmentCondition.DAMAGED;
+    return EquipmentCondition.BROKEN;
+  }
 
-    @StudentImplementationRequired("H5.1")
-    @Override
-    public double getDurability() {
-        return durability;
-    }
+  @StudentImplementationRequired("H5.1")
+  @Override
+  public double getDurability() {
+    return durability;
+  }
 
-    @StudentImplementationRequired("H5.1")
-    @Override
-    public void setDurability(double durability) {
-        this.durability = Math.max(0, Math.min(100, durability));
-    }
+  @StudentImplementationRequired("H5.1")
+  @Override
+  public void setDurability(double durability) {
+    this.durability = Math.max(0, Math.min(100, durability));
+  }
 
-    @StudentImplementationRequired("H5.1")
-    @Override
-    public void reduceDurability(double amount) {
-        setDurability(getDurability() - amount);
-    }
+  @StudentImplementationRequired("H5.1")
+  @Override
+  public void reduceDurability(double amount) {
+    setDurability(getDurability() - amount);
+  }
 }

@@ -10,28 +10,19 @@ import org.tudalgo.algoutils.student.annotation.DoNotTouch;
 @DoNotTouch
 public enum MiningProgress {
 
-    /**
-     * Indicates that the mining operation has not started yet.
-     */
-    @DoNotTouch
-    UNSTARTED,
+  /** Indicates that the mining operation has not started yet. */
+  @DoNotTouch
+  UNSTARTED,
 
-    /**
-     * Indicates that the mining operation is currently in progress.
-     */
-    @DoNotTouch
-    IN_PROGRESS,
+  /** Indicates that the mining operation is currently in progress. */
+  @DoNotTouch
+  IN_PROGRESS,
 
-    /**
-     * Indicates that the mining operation has been completed.
-     */
-    @DoNotTouch
-    COMPLETED;
+  /** Indicates that the mining operation has been completed. */
+  @DoNotTouch
+  COMPLETED;
 
-    /**
-     * Constructs a new {@link MiningProgress} instance.
-     */
-    @DoNotTouch
-    MiningProgress() {
-    }
+  /** Constructs a new {@link MiningProgress} instance. */
+  @DoNotTouch
+  MiningProgress() {}
 }

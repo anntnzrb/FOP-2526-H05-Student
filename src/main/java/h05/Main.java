@@ -1,16 +1,14 @@
 package h05;
 
-/**
- * Main entry point in executing the program.
- */
+/** Main entry point in executing the program. */
 public class Main {
 
-    /**
-     * Main entry point in executing the program.
-     *
-     * @param args program arguments, currently ignored
-     */
-    public static void main(String[] args) {
-        new GameLoop().start();
-    }
+  /**
+   * Main entry point in executing the program.
+   *
+   * @param args program arguments, currently ignored
+   */
+  public static void main(String[] args) {
+    new GameLoop().start();
+  }
 }

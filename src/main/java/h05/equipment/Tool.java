@@ -10,23 +10,23 @@ import org.tudalgo.algoutils.student.annotation.DoNotTouch;
 @DoNotTouch
 public interface Tool extends Equipment {
 
-    /**
-     * Returns the mining power of this tool.
-     *
-     * @return the mining power of this tool
-     */
-    @DoNotTouch
-    double getMiningPower();
+  /**
+   * Returns the mining power of this tool.
+   *
+   * @return the mining power of this tool
+   */
+  @DoNotTouch
+  double getMiningPower();
 
-    @DoNotTouch
-    @Override
-    default boolean isUsable() {
-        return false;
-    }
+  @DoNotTouch
+  @Override
+  default boolean isUsable() {
+    return false;
+  }
 
-    @DoNotTouch
-    @Override
-    default boolean isTool() {
-        return true;
-    }
+  @DoNotTouch
+  @Override
+  default boolean isTool() {
+    return true;
+  }
 }
