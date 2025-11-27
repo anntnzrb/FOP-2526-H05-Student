@@ -4,6 +4,20 @@ import h05.base.game.GameLoopBase;
 import org.tudalgo.algoutils.student.annotation.DoNotTouch;
 import org.tudalgo.algoutils.student.annotation.StudentImplementationRequired;
 
+import fopbot.World;
+import fopbot.Wall;
+import h05.base.entity.Gear;
+import h05.base.entity.Loot;
+import h05.equipment.Pickaxe;
+import h05.equipment.Axe;
+import h05.equipment.WallBreaker;
+import h05.equipment.Powerbank;
+import h05.equipment.TelephotoLens;
+import h05.mineable.Rock;
+import h05.mineable.Tree;
+import h05.entity.MineBot;
+import h05.entity.TeleportRepairBot;
+
 /**
  * The game loop for simulating the MineBot world.
  *
@@ -22,27 +36,27 @@ public class GameLoop extends GameLoopBase {
     @Override
     protected void setupWorld() {
         // Place walls
-        fopbot.World.getGlobalWorld().placeFieldEntity(new fopbot.Wall(1, 1, true));
-        fopbot.World.getGlobalWorld().placeFieldEntity(new fopbot.Wall(2, 2, false));
-        fopbot.World.getGlobalWorld().placeFieldEntity(new fopbot.Wall(3, 3, true));
+        World.getGlobalWorld().placeFieldEntity(new Wall(1, 1, true));
+        World.getGlobalWorld().placeFieldEntity(new Wall(2, 2, false));
+        World.getGlobalWorld().placeFieldEntity(new Wall(3, 3, true));
 
         // Place equipment using Gear
-        fopbot.World.getGlobalWorld().placeFieldEntity(new h05.base.entity.Gear(1, 0, new h05.equipment.Pickaxe()));
-        fopbot.World.getGlobalWorld().placeFieldEntity(new h05.base.entity.Gear(5, 0, new h05.equipment.Axe()));
-        fopbot.World.getGlobalWorld().placeFieldEntity(new h05.base.entity.Gear(3, 3, new h05.equipment.WallBreaker()));
-        fopbot.World.getGlobalWorld().placeFieldEntity(new h05.base.entity.Gear(0, 5, new h05.equipment.Powerbank(50)));
-        fopbot.World.getGlobalWorld().placeFieldEntity(new h05.base.entity.Gear(6, 5, new h05.equipment.TelephotoLens(2)));
+        World.getGlobalWorld().placeFieldEntity(new Gear(1, 0, new Pickaxe()));
+        World.getGlobalWorld().placeFieldEntity(new Gear(5, 0, new Axe()));
+        World.getGlobalWorld().placeFieldEntity(new Gear(3, 3, new WallBreaker()));
+        World.getGlobalWorld().placeFieldEntity(new Gear(0, 5, new Powerbank(50)));
+        World.getGlobalWorld().placeFieldEntity(new Gear(6, 5, new TelephotoLens(2)));
 
         // Place loot using Loot
-        fopbot.World.getGlobalWorld().placeFieldEntity(new h05.base.entity.Loot(2, 4, new h05.mineable.Rock()));
-        fopbot.World.getGlobalWorld().placeFieldEntity(new h05.base.entity.Loot(4, 2, new h05.mineable.Tree()));
-        fopbot.World.getGlobalWorld().placeFieldEntity(new h05.base.entity.Loot(5, 5, new h05.mineable.Rock()));
+        World.getGlobalWorld().placeFieldEntity(new Loot(2, 4, new Rock()));
+        World.getGlobalWorld().placeFieldEntity(new Loot(4, 2, new Tree()));
+        World.getGlobalWorld().placeFieldEntity(new Loot(5, 5, new Rock()));
     }
 
     @StudentImplementationRequired("H5.6")
     @Override
     protected void initRobots() {
-        new h05.entity.MineBot(0, 0, getGameSettings());
-        new h05.entity.TeleportRepairBot(6, 0, getGameSettings(), 3);
+        new MineBot(0, 0, getGameSettings());
+        new TeleportRepairBot(6, 0, getGameSettings(), 3);
     }
 }

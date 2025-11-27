@@ -2,6 +2,7 @@ package h05.entity;
 
 import fopbot.Direction;
 import fopbot.Robot;
+import h05.base.game.GameConstants;
 import h05.base.game.GameSettings;
 import h05.base.mineable.BasicInventory;
 import h05.base.mineable.Inventory;
@@ -9,14 +10,19 @@ import h05.base.ui.InfoPopup;
 import h05.equipment.Battery;
 import h05.equipment.Camera;
 import h05.equipment.Equipment;
+import h05.equipment.EquipmentCondition;
 import h05.equipment.Tool;
 import h05.equipment.UsableEquipment;
+import h05.mineable.Mineable;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.tudalgo.algoutils.student.annotation.DoNotTouch;
 import org.tudalgo.algoutils.student.annotation.StudentImplementationRequired;
 
 import java.awt.Point;
+import java.util.Arrays;
+import java.util.Optional;
+import java.util.stream.IntStream;
 
 /**
  * A basic implementation of a mining robot that can mine resources in the world.
@@ -116,10 +122,10 @@ public class MineBot extends Robot implements Miner {
     @Override
     public @NotNull Point[] getVision(int x, int y) {
         int range = camera.getVisibilityRange();
-        return java.util.stream.IntStream.rangeClosed(-range, range).boxed()
-            .flatMap(dx -> java.util.stream.IntStream.rangeClosed(-range, range)
-                .filter(dy -> x + dx >= 0 && x + dx < h05.base.game.GameConstants.WORLD_WIDTH
-                    && y + dy >= 0 && y + dy < h05.base.game.GameConstants.WORLD_HEIGHT)
+        return IntStream.rangeClosed(-range, range).boxed()
+            .flatMap(dx -> IntStream.rangeClosed(-range, range)
+                .filter(dy -> x + dx >= 0 && x + dx < GameConstants.WORLD_WIDTH
+                    && y + dy >= 0 && y + dy < GameConstants.WORLD_HEIGHT)
                 .mapToObj(dy -> new Point(x + dx, y + dy)))
             .toArray(Point[]::new);
     }
@@ -138,7 +144,7 @@ public class MineBot extends Robot implements Miner {
     @StudentImplementationRequired("H5.4.3")
     @Override
     public void move() {
-        if (battery.getCondition() == h05.equipment.EquipmentCondition.BROKEN) return;
+        if (battery.getCondition() == EquipmentCondition.BROKEN) return;
         int oldX = getX(), oldY = getY();
         super.move();
         int newX = getX(), newY = getY();
@@ -169,11 +175,11 @@ public class MineBot extends Robot implements Miner {
     @StudentImplementationRequired("H5.4.4")
     @Override
     public void use(int index) {
-        java.util.Arrays.stream(equipments)
+        Arrays.stream(equipments)
             .filter(eq -> eq != null && eq.isUsable())
             .skip(index)
             .findFirst()
-            .flatMap(target -> java.util.Optional.ofNullable(settings.toUsableEquipment(target))
+            .flatMap(target -> Optional.ofNullable(settings.toUsableEquipment(target))
                 .map(usable -> {
                     if (target.getName().equals("TelephotoLens")) {
                         updateVision(getX(), getY(), getX(), getY());
@@ -272,8 +278,8 @@ public class MineBot extends Robot implements Miner {
         };
 
         // Check bounds
-        if (targetX < 0 || targetX >= h05.base.game.GameConstants.WORLD_WIDTH ||
-            targetY < 0 || targetY >= h05.base.game.GameConstants.WORLD_HEIGHT) return;
+        if (targetX < 0 || targetX >= GameConstants.WORLD_WIDTH ||
+            targetY < 0 || targetY >= GameConstants.WORLD_HEIGHT) return;
 
         // Check wall blocking
         fopbot.Wall wall = switch (dir) {
@@ -285,7 +291,7 @@ public class MineBot extends Robot implements Miner {
         if (wall != null) return;
 
         // Get loot
-        h05.mineable.Mineable loot = settings.getLootAt(targetX, targetY);
+        Mineable loot = settings.getLootAt(targetX, targetY);
         if (loot == null) return;
 
         // Mine it

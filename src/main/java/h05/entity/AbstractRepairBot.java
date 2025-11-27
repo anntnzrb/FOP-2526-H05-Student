@@ -4,13 +4,20 @@ import fopbot.Direction;
 import fopbot.Robot;
 import fopbot.RobotFamily;
 import h05.Durable;
+import h05.base.game.GameConstants;
 import h05.base.game.GameSettings;
+import h05.equipment.Battery;
+import h05.equipment.Camera;
+import h05.equipment.Equipment;
+import h05.equipment.EquipmentCondition;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.tudalgo.algoutils.student.annotation.DoNotTouch;
 import org.tudalgo.algoutils.student.annotation.StudentImplementationRequired;
 
 import java.awt.Point;
+import java.util.Optional;
+import java.util.stream.IntStream;
 
 /**
  * A skeleton implementation of the {@link Durable} interface used to simplify the implementation of
@@ -63,10 +70,10 @@ public abstract class AbstractRepairBot extends Robot implements Repairer {
     @StudentImplementationRequired("H5.5")
     @Override
     public @Nullable Point scan() {
-        return java.util.stream.IntStream.rangeClosed(-radius, radius).boxed()
-            .flatMap(dx -> java.util.stream.IntStream.rangeClosed(-radius, radius)
-                .filter(dy -> getX() + dx >= 0 && getX() + dx < h05.base.game.GameConstants.WORLD_WIDTH
-                    && getY() + dy >= 0 && getY() + dy < h05.base.game.GameConstants.WORLD_HEIGHT)
+        return IntStream.rangeClosed(-radius, radius).boxed()
+            .flatMap(dx -> IntStream.rangeClosed(-radius, radius)
+                .filter(dy -> getX() + dx >= 0 && getX() + dx < GameConstants.WORLD_WIDTH
+                    && getY() + dy >= 0 && getY() + dy < GameConstants.WORLD_HEIGHT)
                 .mapToObj(dy -> new Point(getX() + dx, getY() + dy)))
             .filter(p -> settings.getMinerAt(p.x, p.y) != null)
             .findFirst().orElse(null);
@@ -76,17 +83,17 @@ public abstract class AbstractRepairBot extends Robot implements Repairer {
     @Override
     public void repair(@NotNull Point point) {
         move(point);
-        java.util.Optional.ofNullable(settings.getMinerAt(point.x, point.y))
+        Optional.ofNullable(settings.getMinerAt(point.x, point.y))
             .ifPresent(miner -> {
-                if (miner.getBattery().getCondition() == h05.equipment.EquipmentCondition.BROKEN) {
-                    miner.equip(new h05.equipment.Battery());
+                if (miner.getBattery().getCondition() == EquipmentCondition.BROKEN) {
+                    miner.equip(new Battery());
                 }
-                if (miner.getCamera().getCondition() == h05.equipment.EquipmentCondition.BROKEN) {
-                    miner.equip(new h05.equipment.Camera());
+                if (miner.getCamera().getCondition() == EquipmentCondition.BROKEN) {
+                    miner.equip(new Camera());
                 }
-                h05.equipment.Equipment[] eqs = miner.getEquipments();
-                java.util.stream.IntStream.iterate(eqs.length - 1, i -> i >= 2, i -> i - 1)
-                    .filter(i -> eqs[i] != null && eqs[i].getCondition() == h05.equipment.EquipmentCondition.BROKEN)
+                Equipment[] eqs = miner.getEquipments();
+                IntStream.iterate(eqs.length - 1, i -> i >= 2, i -> i - 1)
+                    .filter(i -> eqs[i] != null && eqs[i].getCondition() == EquipmentCondition.BROKEN)
                     .forEach(i -> miner.unequip(i - 2));
             });
     }
