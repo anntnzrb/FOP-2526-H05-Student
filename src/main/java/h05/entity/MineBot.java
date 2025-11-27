@@ -276,23 +276,29 @@ public class MineBot extends Robot implements Miner {
     @Override
     public void mine() {
         // Get position in front based on direction
-        int targetX = getX(), targetY = getY();
         Direction dir = getDirection();
-        if (dir == Direction.UP) targetY++;
-        else if (dir == Direction.DOWN) targetY--;
-        else if (dir == Direction.RIGHT) targetX++;
-        else if (dir == Direction.LEFT) targetX--;
+        int targetX = getX() + switch (dir) {
+            case RIGHT -> 1;
+            case LEFT -> -1;
+            default -> 0;
+        };
+        int targetY = getY() + switch (dir) {
+            case UP -> 1;
+            case DOWN -> -1;
+            default -> 0;
+        };
 
         // Check bounds
         if (targetX < 0 || targetX >= h05.base.game.GameConstants.WORLD_WIDTH ||
             targetY < 0 || targetY >= h05.base.game.GameConstants.WORLD_HEIGHT) return;
 
         // Check wall blocking
-        fopbot.Wall wall = null;
-        if (dir == Direction.UP) wall = settings.getWallAt(getX(), getY(), true);
-        else if (dir == Direction.RIGHT) wall = settings.getWallAt(getX(), getY(), false);
-        else if (dir == Direction.DOWN) wall = settings.getWallAt(getX(), getY() - 1, true);
-        else if (dir == Direction.LEFT) wall = settings.getWallAt(getX() - 1, getY(), false);
+        fopbot.Wall wall = switch (dir) {
+            case UP -> settings.getWallAt(getX(), getY(), true);
+            case RIGHT -> settings.getWallAt(getX(), getY(), false);
+            case DOWN -> settings.getWallAt(getX(), getY() - 1, true);
+            case LEFT -> settings.getWallAt(getX() - 1, getY(), false);
+        };
         if (wall != null) return;
 
         // Get loot

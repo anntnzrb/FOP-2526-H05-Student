@@ -32,27 +32,12 @@ public class WallBreaker implements UsableEquipment {
         int y = miner.getY();
         Direction direction = miner.getDirection();
 
-        Wall wall = null;
-        boolean horizontal = false;
-
-        switch (direction) {
-            case UP:
-                horizontal = true;
-                wall = miner.getGameSettings().getWallAt(x, y, horizontal);
-                break;
-            case RIGHT:
-                horizontal = false;
-                wall = miner.getGameSettings().getWallAt(x, y, horizontal);
-                break;
-            case DOWN:
-                horizontal = true;
-                wall = miner.getGameSettings().getWallAt(x, y - 1, horizontal);
-                break;
-            case LEFT:
-                horizontal = false;
-                wall = miner.getGameSettings().getWallAt(x - 1, y, horizontal);
-                break;
-        }
+        Wall wall = switch (direction) {
+            case UP -> miner.getGameSettings().getWallAt(x, y, true);
+            case RIGHT -> miner.getGameSettings().getWallAt(x, y, false);
+            case DOWN -> miner.getGameSettings().getWallAt(x, y - 1, true);
+            case LEFT -> miner.getGameSettings().getWallAt(x - 1, y, false);
+        };
 
         if (wall != null) {
             miner.getGameSettings().removeEntity(wall);

@@ -41,16 +41,12 @@ public class Rock implements Mineable {
     @StudentImplementationRequired("H5.3")
     @Override
     public boolean onMined(@Nullable Tool tool) {
-        double reduction;
-        if (tool == null) {
-            reduction = 5;
-        } else if (tool.getName().equals("Axe")) {
-            reduction = 1.5 * tool.getMiningPower();
-        } else if (tool.getName().equals("Pickaxe")) {
-            reduction = 2 * tool.getMiningPower();
-        } else {
-            reduction = 0;
-        }
+        double reduction = switch (tool) {
+            case null -> 5;
+            case Tool t when "Axe".equals(t.getName()) -> 1.5 * t.getMiningPower();
+            case Tool t when "Pickaxe".equals(t.getName()) -> 2 * t.getMiningPower();
+            default -> 0;
+        };
         reduceDurability(reduction);
         return getDurability() == 0;
     }

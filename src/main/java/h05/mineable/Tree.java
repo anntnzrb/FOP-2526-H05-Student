@@ -41,16 +41,12 @@ public class Tree implements Mineable {
     @StudentImplementationRequired("H5.3")
     @Override
     public boolean onMined(@Nullable Tool tool) {
-        double reduction;
-        if (tool == null) {
-            reduction = 7.5;
-        } else if (tool.getName().equals("Axe")) {
-            reduction = 4 * tool.getMiningPower();
-        } else if (tool.getName().equals("Pickaxe")) {
-            reduction = 3 * tool.getMiningPower();
-        } else {
-            reduction = 0;
-        }
+        double reduction = switch (tool) {
+            case null -> 7.5;
+            case Tool t when "Axe".equals(t.getName()) -> 4 * t.getMiningPower();
+            case Tool t when "Pickaxe".equals(t.getName()) -> 3 * t.getMiningPower();
+            default -> 0;
+        };
         reduceDurability(reduction);
         return getDurability() == 0;
     }

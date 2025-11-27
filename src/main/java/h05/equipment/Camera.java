@@ -47,14 +47,11 @@ public class Camera implements Equipment {
      */
     @StudentImplementationRequired("H5.2.2")
     public int getVisibilityRange() {
-        EquipmentCondition condition = getCondition();
-        if (condition == EquipmentCondition.BROKEN) {
-            return 0;
-        }
-        if (condition == EquipmentCondition.DAMAGED) {
-            return visibilityRange / 2;
-        }
-        return visibilityRange;
+        return switch (getCondition()) {
+            case BROKEN -> 0;
+            case DAMAGED -> visibilityRange / 2;
+            default -> visibilityRange;
+        };
     }
 
     /**
